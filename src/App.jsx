@@ -5,7 +5,7 @@ export default function App() {
 
   return (
     <main className="app">
-      <h1>Live4Hope</h1>
+      <h1>Feed4Hope</h1>
       <p>Running in Docker with live reload. Edit <code>src/App.jsx</code> and save to see changes.</p>
       <button onClick={() => setCount((c) => c + 1)}>Clicked {count} times</button>
     </main>

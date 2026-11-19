@@ -1,9 +1,9 @@
-name: live4hope
+name: feed4hope
 
 services:
   web:
     build: .
-    container_name: live4hope
+    container_name: feed4hope
     ports:
       - "5173:5173"
     volumes:
