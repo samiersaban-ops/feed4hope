@@ -5,7 +5,7 @@ import { api, formatNumber, FREQUENCIES } from '../api.js'
 import { SA_CENTER, TILE_URL, TILE_ATTRIBUTION } from '../components/MapPicker.jsx'
 import ActivityCard from '../components/ActivityCard.jsx'
 
-const COLORS = { feeding: '#c2410c', giving: '#0b6e4f' }
+const COLORS = { feeding: '#c1440e', giving: '#1f5f4a' }
 
 export default function FeedingMap() {
   const [activities, setActivities] = useState([])

@@ -39,7 +39,7 @@ export default function MapPicker({ lat, lng, onChange }) {
           <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
           <ClickToPick onPick={pick} />
           {has && <FlyTo lat={lat} lng={lng} />}
-          {has && <CircleMarker center={[lat, lng]} radius={10} pathOptions={{ color: '#c2410c', fillOpacity: 0.85 }} />}
+          {has && <CircleMarker center={[lat, lng]} radius={10} pathOptions={{ color: '#c1440e', fillOpacity: 0.85 }} />}
         </MapContainer>
       </div>
       <div className="actions" style={{ marginTop: '0.3rem' }}>

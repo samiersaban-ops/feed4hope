@@ -3,7 +3,7 @@ import { formatDate, formatNumber, FREQUENCIES } from '../api.js'
 export default function ActivityCard({ a, children }) {
   const place = [a.location_name, a.suburb, a.city].filter(Boolean).join(', ')
   return (
-    <div className="card activity">
+    <div className={`card activity ${a.activity_type}`}>
       <div>
         <span className={`tag ${a.activity_type}`}>{a.activity_type === 'feeding' ? 'Feeding' : 'Giving'}</span>{' '}
         <span className="tag">{FREQUENCIES[a.frequency]}</span>
