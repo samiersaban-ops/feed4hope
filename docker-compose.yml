@@ -1,0 +1,16 @@
+name: live4hope
+
+services:
+  web:
+    build: .
+    container_name: live4hope
+    ports:
+      - "5173:5173"
+    volumes:
+      # Your source code, so saved edits reload live in the browser
+      - .:/app
+      # Keep the container's own node_modules (not overwritten by the host folder)
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    restart: unless-stopped
