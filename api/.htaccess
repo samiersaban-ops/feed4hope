@@ -1,0 +1,10 @@
+# Feed4Hope API: send every request to index.php
+Options -Indexes
+RewriteEngine On
+
+# Never serve settings or internal code directly
+RewriteRule ^(lib|routes)(/|$) - [F,L]
+RewriteRule ^config\.local(\.sample)?\.php$ - [F,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]

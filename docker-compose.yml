@@ -1,31 +1,39 @@
 name: feed4hope
 
+# Local development that mirrors Apache + PHP + MySQL hosting.
+# web: React dev server with live reload (sends /api requests to the api container)
+# api: Apache + PHP 8.3 serving api/
+# db:  MySQL 8 (database/schema.sql is loaded automatically the first time)
+
 services:
   db:
-    image: postgres:16-alpine
+    image: mysql:8.0
     container_name: feed4hope-db
     environment:
-      POSTGRES_DB: feed4hope
-      POSTGRES_USER: feed4hope
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MYSQL_DATABASE: feed4hope
+      MYSQL_USER: feed4hope
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - mysql-data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U feed4hope -d feed4hope"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
     restart: unless-stopped
 
   api:
-    build: ./server
+    build: ./docker/php
     container_name: feed4hope-api
     env_file: .env
     environment:
-      DATABASE_URL: postgres://feed4hope:${POSTGRES_PASSWORD}@db:5432/feed4hope
+      DB_HOST: db
+      DB_NAME: feed4hope
+      DB_USER: feed4hope
     volumes:
-      - ./server:/app
-      - /app/node_modules
+      - ./api:/var/www/html/api
     depends_on:
       db:
         condition: service_healthy
@@ -37,15 +45,14 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      # Your source code, so saved edits reload live in the browser
       - ./client:/app
-      # Keep the container's own node_modules (not overwritten by the host folder)
       - /app/node_modules
     environment:
       - CHOKIDAR_USEPOLLING=true
+      - API_URL=http://api
     depends_on:
       - api
     restart: unless-stopped
 
 volumes:
-  db-data:
+  mysql-data:

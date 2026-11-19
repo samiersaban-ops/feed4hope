@@ -3,6 +3,10 @@ node_modules/
 
 # Build output
 dist/
+deploy/
+
+# Hosting settings with secrets
+api/config.local.php
 
 # Logs
 npm-debug.log*
