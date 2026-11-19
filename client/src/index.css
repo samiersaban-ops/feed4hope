@@ -27,7 +27,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--sand) url('./assets/pattern-clay.svg') repeat; }
+body { margin: 0; background: var(--sand); }
 a { color: var(--clay); text-underline-offset: 3px; }
 a:hover { color: var(--clay-dark); }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0 0 0.5em; letter-spacing: -0.01em; }
