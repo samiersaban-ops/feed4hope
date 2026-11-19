@@ -1,0 +1,64 @@
+# Feed4Hope
+
+A web app where individuals, groups and companies can:
+
+- **Register** an account (individual, group/organisation, or company)
+- **Record feeding and giving**: where, what, how much, how often and how many people are reached, with an optional map pin
+- **Donate** as an individual or company, either **cash** (an EFT pledge with a reference number) or **in kind** (goods for drop-off or collection), with an optional Section 18A certificate request
+
+Anyone can view the **public feeding map**, which shows place names, suburbs and cities only, never addresses or contact details.
+**Admins** can see all members, activities and donations, mark donations as received or cancelled, and export each list to CSV.
+
+## Running it
+
+Requires Docker Desktop.
+
+```powershell
+cp .env.example .env    # first time only, then edit .env (see below)
+docker compose up -d --build
+```
+
+Open http://localhost:5173.
+
+| Service | Container       | What it is                          |
+|---------|-----------------|-------------------------------------|
+| web     | `feed4hope`     | React + Vite front end (port 5173)  |
+| api     | `feed4hope-api` | Node.js / Express API               |
+| db      | `feed4hope-db`  | PostgreSQL 16 (data in a Docker volume) |
+
+Both the front end and the API reload automatically when you save a file.
+
+Useful commands:
+
+```powershell
+docker compose logs -f api            # API output
+docker compose down                   # stop everything (data is kept)
+docker compose up -d --build -V       # rebuild after adding packages
+```
+
+## Configuration (.env)
+
+| Setting | Purpose |
+|---|---|
+| `POSTGRES_PASSWORD` | Database password |
+| `JWT_SECRET` | Long random string used to sign login sessions |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First admin account, created on startup if it doesn't exist |
+| `BANK_*` | Bank details shown to donors who pledge cash |
+| `DROP_OFF_ADDRESS` | Shown to donors who drop off goods |
+
+`.env` holds secrets and is not committed to Git.
+
+## Project layout
+
+```
+client/   React front end (pages in client/src/pages)
+server/   Express API (routes in server/src/routes, tables in server/src/schema.sql)
+```
+
+## Before going live
+
+- Put real bank details and a drop-off address in `.env`
+- Change the admin password, and set `NODE_ENV=production` so login cookies are HTTPS-only
+- Build the front end for production (`npm run build`) and serve it behind HTTPS
+- The map uses OpenStreetMap's public tiles, which are fine for light use; switch to a tile provider for heavy traffic
+- Card payments (e.g. PayFast) and email confirmations are not built yet

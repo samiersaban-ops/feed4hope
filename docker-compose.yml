@@ -1,16 +1,51 @@
 name: feed4hope
 
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: feed4hope-db
+    environment:
+      POSTGRES_DB: feed4hope
+      POSTGRES_USER: feed4hope
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feed4hope -d feed4hope"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./server
+    container_name: feed4hope-api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://feed4hope:${POSTGRES_PASSWORD}@db:5432/feed4hope
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   web:
-    build: .
+    build: ./client
     container_name: feed4hope
     ports:
       - "5173:5173"
     volumes:
       # Your source code, so saved edits reload live in the browser
-      - .:/app
+      - ./client:/app
       # Keep the container's own node_modules (not overwritten by the host folder)
       - /app/node_modules
     environment:
       - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - api
     restart: unless-stopped
+
+volumes:
+  db-data:
