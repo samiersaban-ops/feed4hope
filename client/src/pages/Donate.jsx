@@ -9,6 +9,17 @@ const QUICK_AMOUNTS = [100, 250, 500, 1000, 5000]
 export default function Donate() {
   const { user } = useAuth()
   const [result, setResult] = useState(null)
+  const [cardEnabled, setCardEnabled] = useState(false)
+  const [redirecting, setRedirecting] = useState(false)
+
+  useEffect(() => {
+    api('/config')
+      .then((c) => {
+        setCardEnabled(c.cardPayments)
+        if (c.cardPayments) setValues((v) => ({ ...v, payment_method: 'card' }))
+      })
+      .catch(() => {})
+  }, [])
 
   const isCompanyUser = user?.account_type === 'company'
   const { values, setValues, set, errors, formError, busy, onChange, submit } = useForm({
@@ -18,6 +29,7 @@ export default function Donate() {
     email: user?.email || '',
     phone: user?.phone || '',
     donation_kind: 'cash',
+    payment_method: 'eft',
     amount: '',
     items: '', quantity: '', unit: '', estimated_value: '',
     delivery_method: '', collection_address: '',
@@ -40,6 +52,12 @@ export default function Donate() {
 
   const onSubmit = submit(async (v) => {
     const data = await api('/donations', { method: 'POST', body: v })
+    if (data.redirectUrl) {
+      // Card: continue on Yoco's secure payment page
+      setRedirecting(true)
+      window.location.assign(data.redirectUrl)
+      return
+    }
     setResult(data)
     window.scrollTo({ top: 0 })
   })
@@ -48,11 +66,25 @@ export default function Donate() {
 
   const company = values.donor_type === 'company'
   const cash = values.donation_kind === 'cash'
+  const payByCard = cash && cardEnabled && values.payment_method === 'card'
+
+  if (redirecting) {
+    return (
+      <section className="page narrow center">
+        <div className="card">
+          <h2>Taking you to secure card payment…</h2>
+          <p className="muted">You'll pay on Yoco's secure page, then come back here.</p>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="page narrow">
       <h1>Donate</h1>
-      <p className="muted">Pledge cash by EFT or donate goods. You don't need an account to donate.</p>
+      <p className="muted">
+        {cardEnabled ? 'Give by card or EFT, or donate goods.' : 'Pledge cash by EFT or donate goods.'} You don't need an account to donate.
+      </p>
       <FormError message={formError} />
       <form className="card" onSubmit={onSubmit} noValidate>
         <fieldset>
@@ -71,7 +103,7 @@ export default function Donate() {
           <Choices
             name="donation_kind" value={values.donation_kind} onChange={onChange} error={errors.donation_kind}
             options={[
-              { value: 'cash', label: 'Cash', hint: 'Pledge an amount and pay by EFT' },
+              { value: 'cash', label: 'Money', hint: cardEnabled ? 'Pay by card or EFT' : 'Pledge an amount and pay by EFT' },
               { value: 'in_kind', label: 'In kind', hint: 'Food, blankets, clothing, supplies' },
             ]}
           />
@@ -93,6 +125,18 @@ export default function Donate() {
                 <input type="number" min="1" step="0.01" inputMode="decimal" name="amount" value={values.amount} onChange={onChange} required />
               </Field>
             </div>
+            {cardEnabled && (
+              <div style={{ marginTop: '1.1rem' }}>
+                <span className="label" style={{ fontWeight: 600, display: 'block', marginBottom: '0.4rem' }}>How would you like to pay?</span>
+                <Choices
+                  name="payment_method" value={values.payment_method} onChange={onChange} error={errors.payment_method}
+                  options={[
+                    { value: 'card', label: 'Card', hint: 'Pay now, securely with Yoco' },
+                    { value: 'eft', label: 'EFT', hint: 'Get our bank details and a reference' },
+                  ]}
+                />
+              </div>
+            )}
           </fieldset>
         ) : (
           <fieldset>
@@ -175,8 +219,13 @@ export default function Donate() {
 
         <div className="actions">
           <button className="btn orange" disabled={busy}>
-            {busy ? 'Submitting…' : cash ? `Pledge ${values.amount ? formatZAR(values.amount) : 'donation'}` : 'Submit donation'}
+            {busy
+              ? 'Submitting…'
+              : payByCard
+                ? `Pay ${values.amount ? formatZAR(values.amount) : ''} by card`
+                : cash ? `Pledge ${values.amount ? formatZAR(values.amount) : 'donation'}` : 'Submit donation'}
           </button>
+          {payByCard && <span className="muted" style={{ alignSelf: 'center', fontSize: '0.88rem' }}>🔒 You'll pay on Yoco's secure page</span>}
         </div>
       </form>
     </section>

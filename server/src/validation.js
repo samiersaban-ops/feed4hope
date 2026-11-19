@@ -73,6 +73,7 @@ export const donationSchema = z
     email,
     phone: optText(40),
     donation_kind: z.enum(['cash', 'in_kind'], { errorMap: () => ({ message: 'Choose one' }) }),
+    payment_method: z.enum(['eft', 'card']).default('eft'),
     amount: optNumber(0, 1e9),
     items: optText(500),
     quantity: optNumber(0, 1e9),
@@ -90,6 +91,12 @@ export const donationSchema = z
     const issue = (path, message) => ctx.addIssue({ code: 'custom', path: [path], message })
     if (d.donor_type === 'company' && !d.contact_person) issue('contact_person', 'Required for companies')
     if (d.donation_kind === 'cash' && !(d.amount > 0)) issue('amount', 'Enter an amount')
+    if (d.donation_kind === 'cash' && d.payment_method === 'card' && d.amount > 0 && d.amount < 5) {
+      issue('amount', 'Card donations must be at least R5')
+    }
+    if (d.donation_kind === 'cash' && d.payment_method === 'card' && d.amount > 500000) {
+      issue('amount', 'For donations over R500 000 please use EFT')
+    }
     if (d.donation_kind === 'in_kind') {
       if (!d.items) issue('items', 'Tell us what you are giving')
       if (!d.delivery_method) issue('delivery_method', 'Choose drop-off or collection')

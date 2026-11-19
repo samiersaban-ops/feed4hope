@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import AddActivity from './pages/AddActivity.jsx'
 import FeedingMap from './pages/FeedingMap.jsx'
 import Donate from './pages/Donate.jsx'
+import DonateComplete from './pages/DonateComplete.jsx'
 import Admin from './pages/Admin.jsx'
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="map" element={<FeedingMap />} />
         <Route path="donate" element={<Donate />} />
+        <Route path="donate/complete" element={<DonateComplete />} />
         <Route path="register" element={<Register />} />
         <Route path="login" element={<Login />} />
         <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />

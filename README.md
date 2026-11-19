@@ -48,6 +48,23 @@ docker compose up -d --build -V       # rebuild after adding packages
 
 `.env` holds secrets and is not committed to Git.
 
+## Card payments (Yoco)
+
+Cash donors can pay by card through Yoco's hosted checkout. The card option only appears when `YOCO_SECRET_KEY` is set; otherwise donors see EFT only.
+
+1. In the Yoco portal, open **Sales > Payment Gateway > API keys** and copy the **test** secret key (`sk_test_...`).
+2. Put it in `.env` as `YOCO_SECRET_KEY`, set `APP_URL` to the site's address, then run `docker compose up -d --force-recreate api`.
+3. Register the webhook. Yoco needs a public **HTTPS** URL, so for local testing use a tunnel (for example `cloudflared tunnel --url http://localhost:5173`):
+   ```powershell
+   docker compose exec api node scripts/register-yoco-webhook.js https://YOUR-PUBLIC-URL/api/payments/yoco/webhook
+   ```
+   Put the printed `YOCO_WEBHOOK_SECRET` in `.env` and recreate the api container again.
+4. Make a test donation and pay with one of Yoco's test cards. The donation becomes **Received** once Yoco's signed webhook arrives.
+
+How it works: the API creates a Yoco checkout and sends the donor to Yoco to pay. Yoco then calls `/api/payments/yoco/webhook`, and the API checks the signature, timestamp and amount before marking the donation paid. The page donors return to only shows the status; it never marks anything paid itself.
+
+When you're ready to go live, switch to the live secret key (`sk_live_...`) and register the webhook again with the live key.
+
 ## Project layout
 
 ```
@@ -61,4 +78,5 @@ server/   Express API (routes in server/src/routes, tables in server/src/schema.
 - Change the admin password, and set `NODE_ENV=production` so login cookies are HTTPS-only
 - Build the front end for production (`npm run build`) and serve it behind HTTPS
 - The map uses OpenStreetMap's public tiles, which are fine for light use; switch to a tile provider for heavy traffic
-- Card payments (e.g. PayFast) and email confirmations are not built yet
+- Switch Yoco to live keys and register the live webhook
+- Email confirmations and receipts are not built yet

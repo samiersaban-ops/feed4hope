@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api, formatDate, formatNumber, formatZAR, ACCOUNT_TYPES, FREQUENCIES, STATUS_LABELS } from '../api.js'
 
+const PAYMENT_LABELS = { pending: 'awaiting payment', paid: 'paid', failed: 'failed', cancelled: 'cancelled by donor' }
+
 const TABS = [
   { key: 'donations', label: 'Donations' },
   { key: 'activities', label: 'Feeding & giving' },
@@ -114,7 +116,12 @@ function DonationsTable({ rows, onStatus }) {
             <td>{d.email}{d.phone && <div className="muted">{d.phone}</div>}</td>
             <td>
               {d.donation_kind === 'cash' ? (
-                <strong>{formatZAR(d.amount)}</strong>
+                <>
+                  <strong>{formatZAR(d.amount)}</strong>
+                  <div className="muted">
+                    {d.payment_method === 'card' ? `Card · ${PAYMENT_LABELS[d.payment_status] || d.payment_status}` : 'EFT'}
+                  </div>
+                </>
               ) : (
                 <>
                   {d.items}

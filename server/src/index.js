@@ -6,17 +6,23 @@ import { loadUser } from './auth.js'
 import { wrap } from './util.js'
 import authRoutes from './routes/auth.js'
 import activityRoutes from './routes/activities.js'
-import donationRoutes from './routes/donations.js'
+import donationRoutes, { yocoWebhook } from './routes/donations.js'
 import adminRoutes from './routes/admin.js'
+import { cardPaymentsEnabled } from './yoco.js'
 
 const app = express()
 
 app.use(helmet())
+// Must come before express.json(): signature checks need the untouched body
+app.post('/api/payments/yoco/webhook', ...yocoWebhook)
 app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())
 app.use(loadUser)
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
+
+// What the front end can offer
+app.get('/api/config', (_req, res) => res.json({ cardPayments: cardPaymentsEnabled() }))
 
 // Headline numbers for the home page
 app.get('/api/stats', wrap(async (_req, res) => {

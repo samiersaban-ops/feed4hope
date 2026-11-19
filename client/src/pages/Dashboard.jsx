@@ -78,7 +78,7 @@ export default function Dashboard() {
                 <tr key={d.id}>
                   <td><strong>{d.reference}</strong></td>
                   <td>{formatDate(d.created_at)}</td>
-                  <td>{d.donation_kind === 'cash' ? 'Cash' : 'In kind'}</td>
+                  <td>{d.donation_kind === 'in_kind' ? 'In kind' : d.payment_method === 'card' ? 'Card' : 'EFT'}</td>
                   <td>
                     {d.donation_kind === 'cash'
                       ? formatZAR(d.amount)

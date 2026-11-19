@@ -67,3 +67,14 @@ CREATE TABLE IF NOT EXISTS donations (
   )
 );
 CREATE INDEX IF NOT EXISTS donations_user_idx ON donations (user_id);
+
+-- Card payments via Yoco (added later, so columns are added if missing)
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'eft'
+  CHECK (payment_method IN ('eft', 'card'));
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS payment_status TEXT
+  CHECK (payment_status IN ('pending', 'paid', 'failed', 'cancelled'));
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS public_token TEXT UNIQUE;  -- lets the donor check their payment
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS yoco_checkout_id TEXT;
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS yoco_payment_id TEXT;
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS donations_checkout_idx ON donations (yoco_checkout_id);
