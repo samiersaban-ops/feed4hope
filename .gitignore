@@ -22,3 +22,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# graphify knowledge graph (rebuilt locally by the post-commit hook)
+graphify-out/
